@@ -3,10 +3,12 @@ import csv
 import numpy as np
 import pytest
 import torch
+from torch.utils.data import DataLoader, TensorDataset
 from transformers import Wav2Vec2Config, Wav2Vec2Model
 
 from data.io import write_wav
 from teacher.data import CLIP_SAMPLES, LABELS, ClipDataset
+from teacher.export import export_logits
 from teacher.model import Teacher
 
 
@@ -71,3 +73,13 @@ def test_a_few_steps_on_one_batch_lower_the_loss():
         loss.backward()
         opt.step()
     assert loss.item() < first
+
+
+def test_exported_logits_keep_manifest_order():
+    torch.manual_seed(0)
+    model = Teacher(tiny_encoder()).eval()
+    waves = torch.randn(5, CLIP_SAMPLES)
+    loader = DataLoader(TensorDataset(waves, torch.zeros(5, len(LABELS))), batch_size=2)
+    with torch.no_grad():
+        one_by_one = np.stack([model(w[None])[0].numpy() for w in waves])
+    assert np.allclose(export_logits(model, loader, torch.device("cpu")), one_by_one, atol=1e-5)

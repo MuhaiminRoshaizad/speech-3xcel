@@ -95,3 +95,18 @@ The teacher code is in `ml/teacher/`. A few settings aren't in Table 3.14, so I 
 Plan sections: 3.5.10 (Algorithm 3.3)
 
 The pseudocode merges overlapping events of different types into one stuttering moment but doesn't say what overlapping means. In `ml/eval/events.py` two events overlap when one starts before the other ends. Events that only touch, where one ends at the exact time the next starts, count as two moments, because the windows behind them share no audio. A chain of overlapping events is one moment, even when its first and last events don't overlap each other.
+
+### No outside participants
+
+Plan sections: 3.4.1, 3.4.3, 3.7.3, 3.7.5, Appendices A to D
+
+I'm building this alone, without a speech-language pathologist, volunteers or a second labeller, so every part of the plan that needed other people changes:
+
+- SLP review (3.4.1): the plan's own fallback applies. The lesson content and feedback wording are checked against the published Camperdown Program descriptions (O'Brian et al., 2003; Erickson et al., 2016).
+- Evaluation recordings (3.4.3): I'm the only speaker. To keep tuning and testing apart, the syllable counter and thresholds are tuned on my earliest recording sessions and tested on sessions recorded later, on different days. The check-ins from the single-case study (3.7.4) also feed the agreement study in 3.7.3.
+- Second labeller (3.4.3): replaced by re-labelling a random 20% of my recordings myself, at least two weeks after the first pass and without looking at the first labels. That shows how consistent my own labels are. It says nothing about how closely a second person would agree with them.
+- Usability (3.7.5): if people I know can try the app, they follow the Appendix D script and fill in the SUS. If not, I run a heuristic evaluation against Nielsen's ten usability heuristics and report it as a single-evaluator check.
+
+The consent form and interview guide in Appendices A and B go unused.
+
+The main limitation is that every phone-audio result comes from one speaker, and that speaker is also the developer. The SEP-28k test split is still speaker independent, but the phone results can't show how the app handles other voices, accents or stuttering patterns, and the report will say so.

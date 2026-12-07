@@ -39,3 +39,5 @@ A replacement is used for training only after `verify_replacements.py` marks it 
 3. Alignment: clips the annotators marked as no speech (and not music) have to be among the quietest 20% of their episode. If an intro or ad had been added since 2021, every timestamp would shift and those clips would land on speech. The script also tests the whole podcast at shifted offsets, and the quiet clips should separate best at offset 0.
 
 It also copies a few labelled clips per podcast into `.data/reports/spotcheck/` so you can check them by ear.
+
+Verified replacements go into train only. `build_splits.py` drops their dev and test clips, because these checks hold for a podcast as a whole but can't clear every single episode, and a misaligned episode in the test set would make the results wrong.

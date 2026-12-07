@@ -31,15 +31,17 @@ For Stuttering is Cool, the podcast's current feed and server still serve the sa
 
 Clips recovered from Stuttering is Cool, before filtering: 2,308 train, 521 dev, 784 test.
 
+Only the train clips are used. The timing checks hold for the show as a whole, and I listened to 8 labelled clips from 8 episodes and heard every event where the labels put it. None of that can clear each episode on its own, though, and one misaligned episode in dev or test would make the reported results wrong without anyone noticing. In train it would only add a little label noise. So the dev and test clips from replacement episodes are dropped, not moved, which keeps the speaker split intact.
+
 Clips left after filtering, against the published SEP-28k-E split:
 
 | Split | Published | Usable | Share |
 |---|---|---|---|
 | train | 15,213 | 14,071 | 92% |
-| dev | 6,402 | 4,380 | 68% |
-| test | 6,562 | 4,725 | 72% |
+| dev | 6,402 | 3,910 | 61% |
+| test | 6,562 | 4,010 | 61% |
 
-Dev and test take most of the loss because Strong Voices and I Stutter So What were only in those splits. The test split still has 184 speakers, and none of them appear in train.
+Dev and test take most of the loss: Strong Voices and I Stutter So What were only in those splits, and the replacement audio stays out of them. Dev keeps 136 speakers and test 142, and none of them appear in train.
 
 ### Labels and filtering use 2-of-3 votes
 

@@ -1,7 +1,11 @@
 """Build the train/dev/test manifests from the SEP-28k-E partition.
 
 Keeps a clip only when its audio was extracted, it comes from an original
-URL or a verified replacement, and it passes the exclusion filter. Labels
+URL or a verified replacement, and it passes the exclusion filter.
+Replacement audio goes into train only: its timing checks hold for the
+show as a whole but can't clear a single episode, and a misaligned
+episode in dev or test would make the reported results wrong. Those
+clips are dropped, never moved, so the speaker split stays intact. Labels
 use the 2-of-3 majority rule (labels.py). Stops with an error if any
 speaker appears in more than one split.
 
@@ -22,7 +26,9 @@ FIELDS = ["path", "show", "ep_id", "clip_id", "speaker", *EVENT_COLUMNS.values()
 
 
 def main() -> None:
-    unverified = {(o["show"], o["ep_id"]) for o in read_csv(OVERRIDES_CSV) if o["status"] != "verified"}
+    overrides = read_csv(OVERRIDES_CSV)
+    unverified = {(o["show"], o["ep_id"]) for o in overrides if o["status"] != "verified"}
+    replaced = {(o["show"], o["ep_id"]) for o in overrides if o["status"] == "verified"}
     kept = {s: [] for s in SPLITS}
     dropped = {s: Counter() for s in SPLITS}
 
@@ -31,6 +37,8 @@ def main() -> None:
         path = clip_wav(CLIP_DIR, c["Show"], c["EpId"], c["ClipId"])
         if (c["Show"], c["EpId"]) in unverified:
             dropped[split]["unverified replacement"] += 1
+        elif (c["Show"], c["EpId"]) in replaced and split != "train":
+            dropped[split]["replacement audio, train only"] += 1
         elif not path.exists():
             dropped[split]["no audio"] += 1
         elif is_excluded(c):

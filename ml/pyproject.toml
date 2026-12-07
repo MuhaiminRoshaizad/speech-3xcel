@@ -1,0 +1,19 @@
+[project]
+name = "speech3xcel-ml"
+version = "0.1.0"
+description = "Data preparation, training and evaluation code for Speech3xcel"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "requests>=2.31",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools]
+packages = ["data"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

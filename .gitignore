@@ -43,3 +43,24 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# Training data, audio and model weights stay out of the repo.
+# The app's own assets (lesson audio, the shipped model) are not affected.
+ml/.data/
+ml/**/*.wav
+ml/**/*.mp3
+ml/**/*.m4a
+ml/**/*.flac
+ml/**/*.pt
+ml/**/*.pth
+ml/**/*.ckpt
+ml/**/*.safetensors
+ml/**/*.onnx
+ml/**/*.tflite

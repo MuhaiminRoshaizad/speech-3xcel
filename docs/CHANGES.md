@@ -78,3 +78,14 @@ The wireframes only show a light theme. The app will have light and dark themes 
 Plan sections: 3.5.10 (Algorithm 3.2)
 
 The pseudocode never sets `last_peak_value`, so its "same syllable, higher peak" branch can't work as written. `ml/rate/nuclei.py` uses it to hold the intensity of the current nucleus, updated whenever a nucleus is added or moved. That branch also checks voicing now, so an unvoiced sound like "s" can never take a nucleus's place, and it does nothing before the first nucleus is found. The voicing check uses a normalised autocorrelation over 40 ms, with pitch searched between 75 and 500 Hz and a threshold of 0.45, the default in Praat. Speaking rate is syllables divided by the time from the first to the last frame above the intensity floor, so only leading and trailing silence is trimmed. All thresholds are starting values until they're tuned on my own hand counts.
+
+### Teacher training details the plan leaves open
+
+Plan sections: 3.5.11 (Table 3.14)
+
+The teacher code is in `ml/teacher/`. A few settings aren't in Table 3.14, so I picked them:
+
+- The loss weight for each event type is its negatives divided by its positives in the train split, passed to PyTorch as `pos_weight`. On the current split that's 3.2 for interjections and between 7.8 and 11.5 for the other four types.
+- The convolutional front end of wav2vec 2.0 stays frozen and the Transformer layers train. That leaves 90.2M of the 94.4M parameters trainable.
+- Training stops after 3 epochs without a better dev macro F1. While training, the best checkpoint is picked at a fixed 0.5 threshold. The per-type thresholds are tuned afterwards on the saved dev probabilities, and the test split isn't read at all.
+- Each clip is normalised to zero mean and unit variance, as the base model's preprocessor does, and clips a little short of 3 seconds are padded with silence at the end.

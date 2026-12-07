@@ -20,9 +20,9 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from sklearn.metrics import f1_score
 from torch.utils.data import DataLoader
 
+from common.training import macro_f1, per_type_f1, pos_weight
 from data.config import CLIP_DIR, MANIFEST_DIR
 from .data import LABELS, ClipDataset
 from .model import Teacher
@@ -30,18 +30,6 @@ from .model import Teacher
 ENCODER_LR = 3e-5
 HEAD_LR = 1e-3
 PATIENCE = 3
-
-
-def pos_weight(labels: torch.Tensor) -> torch.Tensor:
-    """Negatives over positives per type, so rare events weigh as much as common ones."""
-    positives = labels.sum(dim=0)
-    return (len(labels) - positives) / positives.clamp(min=1)
-
-
-def macro_f1(truth: np.ndarray, probs: np.ndarray, threshold: float = 0.5) -> float:
-    """Mean of the per-type F1 scores. A fixed 0.5 cut is only for picking the checkpoint."""
-    per_type = f1_score(truth, probs >= threshold, average=None, zero_division=0)
-    return float(np.mean(per_type))
 
 
 def predict(model: Teacher, loader: DataLoader, device: torch.device) -> tuple[np.ndarray, np.ndarray]:
@@ -100,7 +88,7 @@ def main() -> None:
 
         truth, probs = predict(model, dev_loader, device)
         f1 = macro_f1(truth, probs)
-        per_type = f1_score(truth, probs >= 0.5, average=None, zero_division=0)
+        per_type = per_type_f1(truth, probs)
         history.append({"epoch": epoch, "train_loss": total / max(1, len(train_loader)), "dev_macro_f1": f1,
                         **{f"dev_f1_{k}": round(float(v), 4) for k, v in zip(LABELS, per_type)},
                         "minutes": round((time.time() - start) / 60, 1)})

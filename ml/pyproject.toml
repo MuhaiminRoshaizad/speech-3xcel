@@ -13,7 +13,7 @@ dev = ["pytest>=8"]
 train = ["torch>=2.4", "transformers>=5.0", "scikit-learn>=1.5"]
 
 [tool.setuptools]
-packages = ["data", "eval", "rate", "teacher"]
+packages = ["common", "data", "eval", "rate", "student", "teacher"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

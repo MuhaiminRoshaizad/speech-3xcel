@@ -110,3 +110,16 @@ I'm building this alone, without a speech-language pathologist, volunteers or a 
 The consent form and interview guide in Appendices A and B go unused.
 
 The main limitation is that every phone-audio result comes from one speaker, and that speaker is also the developer. The SEP-28k test split is still speaker independent, but the phone results can't show how the app handles other voices, accents or stuttering patterns, and the report will say so.
+
+### Student features and training details the plan leaves open
+
+Plan sections: 3.5.9, 3.5.11 (Table 3.15)
+
+The student code is in `ml/student/`. The plan fixes the 64 mel bands, the 25 ms window and the 10 ms hop. The rest I chose, and wrote out in numpy in `ml/student/features.py`, because the phone's Kotlin code has to match it to within 1e-3 (UT1):
+
+- A periodic Hann window, zero-padded to a 512-point FFT, then the power spectrum.
+- 64 triangular mel filters on the HTK mel scale from 0 to 8 kHz, peaking at 1 with no area normalisation. Then the natural log with a floor of 1e-6, so silence stays finite.
+- Frame t starts at sample 160t and the end of the clip is padded with zeros, so a 3 s clip gives exactly the 300 frames Table 3.15 expects.
+- Each clip's log-mel is normalised to zero mean and unit variance inside the model. A change in microphone gain only adds a constant to log-mel, so the prediction doesn't depend on how loud the recording is.
+
+Training uses Adam at a learning rate of 1e-3, batches of 64, and up to 40 epochs. It stops after five epochs without a better dev macro F1. The label part of the loss carries the same class weights as the teacher's. SpecAugment masks up to two bands of up to 8 mel bins and two stretches of up to 20 frames (0.2 s), filled with the clip's mean level. The student has 307,526 parameters, close to the 0.3 million in Table 3.15.

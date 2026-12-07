@@ -8,7 +8,6 @@ from transformers import Wav2Vec2Config, Wav2Vec2Model
 from data.io import write_wav
 from teacher.data import CLIP_SAMPLES, LABELS, ClipDataset
 from teacher.model import Teacher
-from teacher.train import macro_f1, pos_weight
 
 
 def tiny_encoder():
@@ -36,23 +35,6 @@ def test_quiet_and_loud_copies_give_the_same_output():
     wave = torch.randn(1, CLIP_SAMPLES)
     with torch.no_grad():
         assert torch.allclose(model(wave), model(wave * 0.01), atol=1e-4)
-
-
-def test_pos_weight_is_negatives_over_positives():
-    labels = torch.tensor([[1, 0], [0, 0], [1, 1], [0, 0]], dtype=torch.float32)
-    assert pos_weight(labels).tolist() == [1.0, 3.0]
-
-
-def test_pos_weight_survives_a_type_with_no_positives():
-    labels = torch.zeros(4, 1)
-    assert torch.isfinite(pos_weight(labels)).all()
-
-
-def test_macro_f1_averages_the_types():
-    truth = np.array([[1, 0], [0, 1], [1, 0]])
-    probs = np.array([[0.9, 0.1], [0.2, 0.2], [0.8, 0.3]])
-    # Type 0 is perfect (F1 1.0); type 1 misses its only positive (F1 0.0).
-    assert macro_f1(truth, probs) == pytest.approx(0.5)
 
 
 def test_dataset_pads_short_clips_and_trims_long_ones(tmp_path):

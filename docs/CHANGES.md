@@ -70,3 +70,9 @@ The plan puts the Flutter app in `app/` and the Python code in `ml/`. I've kept 
 Plan sections: 3.5.4
 
 The wireframes only show a light theme. The app will have light and dark themes that follow the system setting, with a calm, low-contrast palette in both, to fit the neutral tone in NFR9.
+
+### Gaps filled in the syllable nuclei pseudocode
+
+Plan sections: 3.5.10 (Algorithm 3.2)
+
+The pseudocode never sets `last_peak_value`, so its "same syllable, higher peak" branch can't work as written. `ml/rate/nuclei.py` uses it to hold the intensity of the current nucleus, updated whenever a nucleus is added or moved. That branch also checks voicing now, so an unvoiced sound like "s" can never take a nucleus's place, and it does nothing before the first nucleus is found. The voicing check uses a normalised autocorrelation over 40 ms, with pitch searched between 75 and 500 Hz and a threshold of 0.45, the default in Praat. Speaking rate is syllables divided by the time from the first to the last frame above the intensity floor, so only leading and trailing silence is trimmed. All thresholds are starting values until they're tuned on my own hand counts.

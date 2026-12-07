@@ -1,0 +1,72 @@
+# Changes from the specification
+
+This log covers every place where the build differs from my original project plan, and why. The plan isn't published; section and table numbers below point into it. Where the two disagree, this file is the current version.
+
+## 2026-12-07
+
+### FluencyBank dropped as a test set
+
+Plan sections: 1.5, 2.6.1, 3.4.2 (Table 3.5), 3.7.2 (Table 3.22), 3.8
+
+FluencyBank audio is password-protected and limited to members of the FluencyBank consortium. Students can't apply on their own; a faculty advisor has to request access and take responsibility for the data. I don't have a supervisor on this project, so I can't use it.
+
+- The FluencyBank labels (`fluencybank_labels.csv`) are kept, but no audio is downloaded.
+- The cross-dataset test in Table 3.22 ("Any-stuttering F1 on FluencyBank, drop ≤ 0.10") is replaced by the same measure on the phone-recorded evaluation set from 3.4.3. That set was already planned and is closer to how the app is used: phone microphone, the app's own tasks, speakers the model never heard.
+- Limitation: there's no second public dataset to compare against, and the phone set is small (the developer plus five to eight volunteers). The cross-dataset result will be less precise than planned and will be reported that way.
+
+### Replacement URLs for dead podcast links
+
+Plan sections: 3.4.2, 3.8 (first risk)
+
+On 7 December 2026, 343 of the 385 SEP-28k episodes downloaded. The missing ones:
+
+| Podcast | Episodes | Cause | Outcome |
+|---|---|---|---|
+| Stuttering is Cool | 85 | Links went through Google's feedproxy, which has shut down | 75 recovered from the publisher's own server, 10 rejected by the checks |
+| Strong Voices | 35 | SoundCloud account deleted | Lost |
+| I Stutter So What | 5 | Podcast's own server is down | Lost |
+| My Stuttering Life | 2 of 40 | Files removed, and missing from the current feed | Lost |
+
+For Stuttering is Cool, the podcast's current feed and server still serve the same file names, and every file was last modified between 2016 and 2020. Replacement URLs are only taken from the publisher's own feed or server. I don't use mirrors or archives. Each one is checked before it's used (method in [ml/data/README.md](../ml/data/README.md)), and the evidence for every URL is in `ml/data/url_overrides.csv`. Across the show, the clips labelled as silence are quietest at offset 0 and get louder as the audio is shifted either way, so the recovered files line up with the labels. The 10 rejected episodes either end slightly before their last labelled clip or have a no-speech clip that isn't among their quietest.
+
+Clips recovered from Stuttering is Cool, before filtering: 2,308 train, 521 dev, 784 test.
+
+Clips left after filtering, against the published SEP-28k-E split:
+
+| Split | Published | Usable | Share |
+|---|---|---|---|
+| train | 15,213 | 14,071 | 92% |
+| dev | 6,402 | 4,380 | 68% |
+| test | 6,562 | 4,725 | 72% |
+
+Dev and test take most of the loss because Strong Voices and I Stutter So What were only in those splits. The test split still has 184 speakers, and none of them appear in train.
+
+### Labels and filtering use 2-of-3 votes
+
+Plan sections: 3.4.2
+
+3.4.2 says a label counts as present when "a majority of annotators" marked it. With three annotators, that means 2 or more. The same threshold applies to dropping clips: a clip is removed when 2 or more annotators marked it as Music, NoSpeech, Unsure or DifficultToUnderstand. Removing on a single vote would throw away a lot more data for little gain in label quality.
+
+### AI Edge Torch is now litert-torch
+
+Plan sections: 2.8.1, 3.5.11, 3.6.2 (Table 3.19)
+
+Google renamed the PyTorch to LiteRT converter. The old `ai-edge-torch` package stopped at 0.7.2 (January 2026) and gets no more updates. The student model will be converted with `litert-torch` (`import litert_torch`), on Kaggle or Colab.
+
+### LiteRT CompiledModel API instead of the Interpreter
+
+Plan sections: 2.8.1, 3.5.5, 3.6.2
+
+LiteRT 2.x recommends the `CompiledModel` API. The older `Interpreter` API is kept only for backward compatibility. The Kotlin plugin will use `CompiledModel` from `com.google.ai.edge.litert:litert` 2.4.x, which needs Android 7 (API 24) or later. That's still well below the app's minimum of Android 10 (NFR10).
+
+### Repository layout
+
+Plan sections: 3.6.3
+
+The plan puts the Flutter app in `app/` and the Python code in `ml/`. I've kept the Flutter project at the repository root instead, the same as my other Flutter apps, with `ml/` and `docs/` next to `lib/`. Flutter ignores `ml/` because it holds no Dart, and the exported model still lives in the same repository as the app code that loads it. Inside `ml/data/`, the scripts are split into download, verification, clip extraction and split building, so each step can be re-run on its own.
+
+### Dark mode
+
+Plan sections: 3.5.4
+
+The wireframes only show a light theme. The app will have light and dark themes that follow the system setting, with a calm, low-contrast palette in both, to fit the neutral tone in NFR9.

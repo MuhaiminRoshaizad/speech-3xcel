@@ -89,3 +89,9 @@ The teacher code is in `ml/teacher/`. A few settings aren't in Table 3.14, so I 
 - The convolutional front end of wav2vec 2.0 stays frozen and the Transformer layers train. That leaves 90.2M of the 94.4M parameters trainable.
 - Training stops after 3 epochs without a better dev macro F1. While training, the best checkpoint is picked at a fixed 0.5 threshold. The per-type thresholds are tuned afterwards on the saved dev probabilities, and the test split isn't read at all.
 - Each clip is normalised to zero mean and unit variance, as the base model's preprocessor does, and clips a little short of 3 seconds are padded with silence at the end.
+
+### What counts as overlapping in the %SS estimate
+
+Plan sections: 3.5.10 (Algorithm 3.3)
+
+The pseudocode merges overlapping events of different types into one stuttering moment but doesn't say what overlapping means. In `ml/eval/events.py` two events overlap when one starts before the other ends. Events that only touch, where one ends at the exact time the next starts, count as two moments, because the windows behind them share no audio. A chain of overlapping events is one moment, even when its first and last events don't overlap each other.

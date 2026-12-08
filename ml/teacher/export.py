@@ -22,9 +22,9 @@ from .model import Teacher
 def export_logits(model: Teacher, loader: DataLoader, device: torch.device) -> np.ndarray:
     model.eval()
     logits = []
-    with torch.no_grad(), torch.autocast(device.type, enabled=device.type == "cuda"):
+    with torch.no_grad():
         for wave, _ in loader:
-            logits.append(model(wave.to(device)).float().cpu().numpy())
+            logits.append(model(wave.to(device)).cpu().numpy())
     return np.concatenate(logits)
 
 

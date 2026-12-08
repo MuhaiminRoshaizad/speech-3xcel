@@ -35,9 +35,9 @@ PATIENCE = 3
 def predict(model: Teacher, loader: DataLoader, device: torch.device) -> tuple[np.ndarray, np.ndarray]:
     model.eval()
     probs, truth = [], []
-    with torch.no_grad(), torch.autocast(device.type, enabled=device.type == "cuda"):
+    with torch.no_grad():
         for wave, y in loader:
-            probs.append(torch.sigmoid(model(wave.to(device)).float()).cpu().numpy())
+            probs.append(torch.sigmoid(model(wave.to(device))).cpu().numpy())
             truth.append(y.numpy())
     return np.concatenate(truth), np.concatenate(probs)
 
@@ -71,7 +71,6 @@ def main() -> None:
         {"params": [p for p in model.encoder.parameters() if p.requires_grad], "lr": ENCODER_LR},
         {"params": head, "lr": HEAD_LR},
     ])
-    scaler = torch.amp.GradScaler(enabled=device.type == "cuda")
 
     best, stale, history = -1.0, 0, []
     for epoch in range(1, args.epochs + 1):
@@ -79,11 +78,9 @@ def main() -> None:
         start, total = time.time(), 0.0
         for wave, y in train_loader:
             opt.zero_grad()
-            with torch.autocast(device.type, enabled=device.type == "cuda"):
-                loss = loss_fn(model(wave.to(device)).float(), y.to(device))
-            scaler.scale(loss).backward()
-            scaler.step(opt)
-            scaler.update()
+            loss = loss_fn(model(wave.to(device)), y.to(device))
+            loss.backward()
+            opt.step()
             total += loss.item()
 
         truth, probs = predict(model, dev_loader, device)

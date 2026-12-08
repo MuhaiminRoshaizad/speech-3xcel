@@ -123,3 +123,9 @@ The student code is in `ml/student/`. The plan fixes the 64 mel bands, the 25 ms
 - Each clip's log-mel is normalised to zero mean and unit variance inside the model. A change in microphone gain only adds a constant to log-mel, so the prediction doesn't depend on how loud the recording is.
 
 Training uses Adam at a learning rate of 1e-3, batches of 64, and up to 40 epochs. It stops after five epochs without a better dev macro F1. The label part of the loss carries the same class weights as the teacher's. SpecAugment masks up to two bands of up to 8 mel bins and two stretches of up to 20 frames (0.2 s), filled with the clip's mean level. The student has 307,526 parameters, close to the 0.3 million in Table 3.15.
+
+### The teacher trains in full precision
+
+Plan sections: 3.5.11 (Table 3.14)
+
+The teacher now trains on my home PC's GTX 1660 Super instead of a Kaggle GPU. The training and export scripts used to run in half precision (float16) on any GPU. On the 1660 that made the loss NaN from the first batch of a 64-clip test run, and every dev F1 came out as 0. GTX 16-series cards are known to produce NaNs in float16, so both scripts now run in float32 on every device. Rerun in float32, the same test gave a finite loss of 1.31. Float32 takes more GPU memory, so the full run may need a batch smaller than 16. The move from a cloud GPU to the home PC (3.6.1, Table 3.18) gets its own entry once the full run has finished.
